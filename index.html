@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AUTA // Official Store Launch Event — auta.lk</title>
+  <meta name="description" content="Official Launch Ceremony for AUTA Clothing (www.auta.lk) — Sri Lanka's high-performance streetwear and 240 GSM graphic lifestyle apparel.">
+  <meta name="theme-color" content="#070709">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Work+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/launch.css">
+</head>
+<body>
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <!-- Stage Controls Bar -->
+  <header class="launch-topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <img src="assets/images/logo-white.png" alt="AUTA" class="brand-logo">
+        <span class="event-status-pill" id="event-status-pill">
+          <span class="status-dot"></span>
+          <span id="event-status-text">GRAND LAUNCH CEREMONY</span>
+        </span>
+      </div>
+
+      <div class="topbar-controls">
+        <button type="button" class="ctrl-btn ctrl-btn--audio" id="btn-sound-toggle" title="Toggle Stage Music & FX (M)">
+          <span class="eq-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span class="hide-sm" id="sound-label">Start Music</span>
+        </button>
+
+        <button type="button" class="ctrl-btn" id="btn-stage-setup" title="Edit Event Time / Venue">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="hide-sm">Event Setup</span>
+        </button>
+
+        <button type="button" class="ctrl-btn" id="btn-fullscreen" title="Fullscreen Stage Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span class="hide-sm">Fullscreen</span>
+        </button>
+
+        <a href="https://www.auta.lk" target="_blank" rel="noopener noreferrer" class="ctrl-btn ctrl-btn--primary">
+          <span>Visit AUTA.LK</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage Hero -->
+  <main>
+    <section class="launch-hero">
+      <div class="hero-bg-layer">
+        <img src="assets/images/hero-bg.jpg" alt="AUTA Launch Showcase" class="hero-bg-img">
+        <div class="stage-spotlights" aria-hidden="true">
+          <div class="spotlight-beam beam-left"></div>
+          <div class="spotlight-beam beam-right"></div>
+          <div class="stage-aura"></div>
+        </div>
+        <div class="hero-vignette"></div>
+      </div>
+
+      <div class="stage-flash" id="stage-flash" aria-hidden="true"></div>
+      <div class="stage-curtains" id="stage-curtains" aria-hidden="true">
+        <div class="curtain-panel curtain-left"></div>
+        <div class="curtain-panel curtain-right"></div>
+      </div>
+
+      <div class="hero-stage">
+        <div class="stage-eyebrow">
+          <span>AUTA CLOTHING</span>
+          <span class="sep">//</span>
+          <span>OFFICIAL DIGITAL LAUNCH 2026</span>
+        </div>
+
+        <h1 class="stage-headline" id="stage-headline">
+          THE NEW ERA OF <span class="accent-word">STREETWEAR</span>
+        </h1>
+
+        <p class="stage-subcopy">
+          Rise from the flames. Make your own statement. Engineered in Sri Lanka — 240 GSM oversized silhouettes, signature knit collar polos, full sweat kits &amp; everyday carry.
+        </p>
+
+        <div class="stage-meta-strip">
+          <span class="stage-meta-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d9383a" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <strong id="event-date-label">Dec 5, 2026, 7:00 PM</strong>
+          </span>
+          <span class="stage-meta-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d9383a" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <strong id="event-venue-label">Colombo, Sri Lanka</strong>
+          </span>
+          <span class="stage-meta-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d9383a" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Presented by <strong id="event-host-label">AUTA Clothing Founders</strong></span>
+          </span>
+        </div>
+
+        <!-- Pre-Launch Countdown + Stage Trigger -->
+        <div class="pre-launch-only">
+          <div class="countdown-grid" aria-label="Launch countdown timer">
+            <div class="cd-box">
+              <span class="cd-num" id="cd-days">00</span>
+              <span class="cd-label">Days</span>
+            </div>
+            <div class="cd-box">
+              <span class="cd-num" id="cd-hours">00</span>
+              <span class="cd-label">Hours</span>
+            </div>
+            <div class="cd-box">
+              <span class="cd-num" id="cd-mins">00</span>
+              <span class="cd-label">Minutes</span>
+            </div>
+            <div class="cd-box">
+              <span class="cd-num" id="cd-secs">00</span>
+              <span class="cd-label">Seconds</span>
+            </div>
+          </div>
+
+          <div class="stage-cta-group">
+            <button type="button" class="btn-launch-stage" id="btn-launch-stage">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+              <span>LAUNCH AUTA.LK</span>
+            </button>
+            <a href="#launch-drop" class="btn-secondary-stage">Preview Launch Drop</a>
+          </div>
+        </div>
+
+        <!-- Post-Launch Live Reveal State -->
+        <div class="live-reveal-panel">
+          <div class="live-badge-big">
+            <span class="status-dot" style="background:#22c55e; box-shadow:0 0 14px #22c55e;"></span>
+            <span>OFFICIALLY LAUNCHED • BE BETTER EVERYDAY</span>
+          </div>
+          <div class="stage-cta-group">
+            <a href="https://www.auta.lk" target="_blank" rel="noopener noreferrer" class="btn-enter-store">
+              <span>ENTER WWW.AUTA.LK</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <button type="button" class="btn-secondary-stage" id="btn-replay-ceremony">Replay Ceremony</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Launch Collection Highlights -->
+    <section class="section-wrap" id="launch-drop">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">LAUNCH DAY DROP // 2026</span>
+          <h2 class="section-title">SIGNATURE COLLECTIONS</h2>
+        </div>
+        <p class="section-desc">
+          Crafted for movement and identity — explore our debut online lineup available islandwide from tonight.
+        </p>
+      </div>
+
+      <div class="collections-grid">
+        <a href="https://www.auta.lk/product/sweat-ware-full-kit/" target="_blank" rel="noopener noreferrer" class="col-card">
+          <div class="col-media">
+            <img src="assets/images/prod-sweat.jpg" alt="Sweat ware Full Kit" loading="eager">
+            <span class="col-tag col-tag--accent">LAUNCH -9%</span>
+          </div>
+          <div class="col-body">
+            <div class="col-cat">Sweet Wear</div>
+            <h3 class="col-name">Sweat ware Full Kit</h3>
+            <div class="col-price">LKR 5,000.00 <del>LKR 5,500.00</del></div>
+          </div>
+        </a>
+
+        <a href="https://www.auta.lk/product/signature-knit-collar-t-shirt/" target="_blank" rel="noopener noreferrer" class="col-card">
+          <div class="col-media">
+            <img src="assets/images/prod-polo-orange-model.jpg" alt="Signature Knit Collar T-Shirt" loading="eager">
+            <span class="col-tag">3 COLORS</span>
+          </div>
+          <div class="col-body">
+            <div class="col-cat">Men's Collar T-shirts</div>
+            <h3 class="col-name">Signature Knit Collar T-Shirt</h3>
+            <div class="col-price">LKR 3,500.00</div>
+          </div>
+        </a>
+
+        <a href="https://www.auta.lk/product-category/oversized-streetwear/" target="_blank" rel="noopener noreferrer" class="col-card">
+          <div class="col-media">
+            <img src="assets/images/prod-black-tee-01.jpg" alt="240 GSM Oversized Graphic Tees" loading="eager">
+            <span class="col-tag col-tag--accent">57 PRINTS</span>
+          </div>
+          <div class="col-body">
+            <div class="col-cat">240 GSM Over Size</div>
+            <h3 class="col-name">Graphic Oversize Tees (4 Colors)</h3>
+            <div class="col-price">LKR 2,500.00</div>
+          </div>
+        </a>
+
+        <a href="https://www.auta.lk/product/auta-premium-crossbody-bag/" target="_blank" rel="noopener noreferrer" class="col-card">
+          <div class="col-media">
+            <img src="assets/images/prod-crossbody-bag.jpg" alt="AUTA Premium Crossbody Bag" loading="eager">
+            <span class="col-tag">ESSENTIAL</span>
+          </div>
+          <div class="col-body">
+            <div class="col-cat">Accessories</div>
+            <h3 class="col-name">AUTA Premium Crossbody Bag</h3>
+            <div class="col-price">LKR 2,300.00</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 57 Back-Prints & Editorial Runway -->
+    <section class="runway-section">
+      <div class="section-wrap" style="padding-top: 0; padding-bottom: 28px;">
+        <div class="section-head" style="margin-bottom: 0;">
+          <div>
+            <span class="section-kicker">240 GSM SINGLE JERSEY • XS TO XL</span>
+            <h2 class="section-title">57 EXCLUSIVE BACK PRINTS</h2>
+          </div>
+          <p class="section-desc">Black, White, Peach Orange &amp; Ice Blue — minimal AUTA front logo paired with bold statement back art.</p>
+        </div>
+      </div>
+
+      <div class="runway-track-wrap">
+        <div class="runway-track">
+          <!-- Set 1 -->
+          <div class="runway-slide"><img src="assets/images/prod-black-tee-01.jpg" alt="Silent Serpent"><div class="runway-slide-cap"><span>Silent Serpent • Black</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-white-tee-01.jpg" alt="Tokyo Geisha"><div class="runway-slide-cap"><span>Tokyo Geisha • White</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-peach-tee-11.jpg" alt="Stay Cool Bear"><div class="runway-slide-cap"><span>Stay Cool • Peach</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-iceblue-tee-11.jpg" alt="Imagination World"><div class="runway-slide-cap"><span>Imagination • Ice Blue</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-black-tee-07.jpg" alt="Oni Mask"><div class="runway-slide-cap"><span>Oni Mask • Black</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-white-tee-07.jpg" alt="Japan Pagoda"><div class="runway-slide-cap"><span>Japan Pagoda • White</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-peach-tee-02.jpg" alt="Silent Serpent Peach"><div class="runway-slide-cap"><span>Silent Serpent • Peach</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-iceblue-tee-04.jpg" alt="Tokyo Geisha Ice Blue"><div class="runway-slide-cap"><span>Tokyo Geisha • Ice Blue</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/lookbook-1.jpg" alt="AUTA Model 1"><div class="runway-slide-cap"><span>Oversized Black</span><span>AUTA</span></div></div>
+          <div class="runway-slide"><img src="assets/images/lookbook-2.jpg" alt="AUTA Model 2"><div class="runway-slide-cap"><span>Sweat Ware Kit</span><span>Rs. 5,000</span></div></div>
+          <div class="runway-slide"><img src="assets/images/lookbook-3.jpg" alt="AUTA Model 3"><div class="runway-slide-cap"><span>Signature Polo</span><span>Rs. 3,500</span></div></div>
+          <!-- Duplicate Set for seamless infinite scroll -->
+          <div class="runway-slide"><img src="assets/images/prod-black-tee-01.jpg" alt="Silent Serpent"><div class="runway-slide-cap"><span>Silent Serpent • Black</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-white-tee-01.jpg" alt="Tokyo Geisha"><div class="runway-slide-cap"><span>Tokyo Geisha • White</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-peach-tee-11.jpg" alt="Stay Cool Bear"><div class="runway-slide-cap"><span>Stay Cool • Peach</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-iceblue-tee-11.jpg" alt="Imagination World"><div class="runway-slide-cap"><span>Imagination • Ice Blue</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-black-tee-07.jpg" alt="Oni Mask"><div class="runway-slide-cap"><span>Oni Mask • Black</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-white-tee-07.jpg" alt="Japan Pagoda"><div class="runway-slide-cap"><span>Japan Pagoda • White</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-peach-tee-02.jpg" alt="Silent Serpent Peach"><div class="runway-slide-cap"><span>Silent Serpent • Peach</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/prod-iceblue-tee-04.jpg" alt="Tokyo Geisha Ice Blue"><div class="runway-slide-cap"><span>Tokyo Geisha • Ice Blue</span><span>Rs. 2,500</span></div></div>
+          <div class="runway-slide"><img src="assets/images/lookbook-1.jpg" alt="AUTA Model 1"><div class="runway-slide-cap"><span>Oversized Black</span><span>AUTA</span></div></div>
+          <div class="runway-slide"><img src="assets/images/lookbook-2.jpg" alt="AUTA Model 2"><div class="runway-slide-cap"><span>Sweat Ware Kit</span><span>Rs. 5,000</span></div></div>
+          <div class="runway-slide"><img src="assets/images/lookbook-3.jpg" alt="AUTA Model 3"><div class="runway-slide-cap"><span>Signature Polo</span><span>Rs. 3,500</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Guest QR & Store Perks -->
+    <section class="section-wrap">
+      <div class="qr-hub">
+        <div>
+          <span class="section-kicker">SCAN &amp; SHOP LIVE</span>
+          <h2 class="section-title">BUILT FOR SRI LANKA. READY NOW.</h2>
+          <p style="color: var(--text-muted); margin-top: 10px;">
+            Guests at tonight's launch event can scan the QR code to explore all sizes, prints &amp; launch-night drops directly on mobile.
+          </p>
+
+          <div class="perks-list">
+            <div class="perk-pill">
+              <strong>Islandwide Delivery</strong>
+              Flat Rate Rs. 450 across Sri Lanka (24h Colombo dispatch).
+            </div>
+            <div class="perk-pill">
+              <strong>14-Day Size Exchange</strong>
+              Hassle-free size replacement guarantee (T&amp;C apply).
+            </div>
+            <div class="perk-pill">
+              <strong>Flexible Payments</strong>
+              PayHere (Cards / Online), Bank Transfer &amp; Cash on Delivery.
+            </div>
+            <div class="perk-pill">
+              <strong>Direct Support</strong>
+              +94 75 362 3433 • autaclothingbrand@gmail.com
+            </div>
+          </div>
+        </div>
+
+        <div class="qr-card">
+          <img src="assets/images/qr-auta.svg" alt="Scan to open www.auta.lk">
+          <h3>SCAN TO OPEN AUTA.LK</h3>
+          <p>Point your phone camera here</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="launch-footer">
+    <p><strong>AUTA CLOTHING</strong> &mdash; Wear Your Identity &nbsp;|&nbsp; Official Store: <a href="https://www.auta.lk" target="_blank" rel="noopener noreferrer" style="color:#ffffff; text-decoration:underline;">www.auta.lk</a></p>
+    <p style="margin-top: 6px; font-size: 0.76rem; color: #71717a;">Stage Shortcuts: <code>Space</code> Launch Reveal &nbsp;•&nbsp; <code>M</code> Mute/Unmute Sound &nbsp;•&nbsp; <code>R</code> Reset Ceremony</p>
+  </footer>
+
+  <!-- Theatrical 3-2-1 Stage Countdown Overlay -->
+  <div class="ceremony-overlay" id="ceremony-overlay" aria-live="assertive">
+    <div class="ceremony-grid" aria-hidden="true"></div>
+    <div class="ceremony-beams" aria-hidden="true"></div>
+    <div class="ceremony-stage-core">
+      <div class="ceremony-pulse-ring" id="ceremony-pulse-ring"></div>
+      <div class="ceremony-ring" id="ceremony-ring">
+        <div class="ceremony-orbit-outer" aria-hidden="true"></div>
+        <div class="ceremony-orbit-inner" aria-hidden="true"></div>
+        <div class="ceremony-count" id="ceremony-count">10</div>
+        <div class="ceremony-brand-flash" id="ceremony-brand-flash">
+          <img src="assets/images/logo-white.png" alt="AUTA" class="ceremony-brand-logo">
+          <span>IGNITION</span>
+        </div>
+      </div>
+    </div>
+    <div class="ceremony-caption" id="ceremony-caption">PREPARING OFFICIAL STORE LAUNCH</div>
+    <div class="ceremony-progress-track" aria-hidden="true">
+      <div class="ceremony-progress-fill" id="ceremony-progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Stage Operator Event Setup Modal -->
+  <div class="setup-modal" id="setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div class="setup-box">
+      <h3 id="setup-title">Event Stage Setup</h3>
+      <p>Update countdown time, venue, or presenter name for tomorrow's launch ceremony (saved in this browser).</p>
+      <form id="setup-form">
+        <div class="setup-field">
+          <label for="in-time">Launch Date &amp; Time</label>
+          <input type="datetime-local" id="in-time" required>
+        </div>
+        <div class="setup-field">
+          <label for="in-venue">Venue / City</label>
+          <input type="text" id="in-venue" placeholder="Colombo, Sri Lanka">
+        </div>
+        <div class="setup-field">
+          <label for="in-by">Launched / Presented By</label>
+          <input type="text" id="in-by" placeholder="AUTA Clothing Founders">
+        </div>
+        <div class="setup-actions">
+          <button type="button" class="ctrl-btn" id="setup-cancel">Cancel</button>
+          <button type="button" class="ctrl-btn" id="btn-reset-top">Reset Reveal</button>
+          <button type="submit" class="ctrl-btn ctrl-btn--primary">Save Details</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/launch.js"></script>
+</body>
+</html>
