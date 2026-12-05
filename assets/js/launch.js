@@ -78,7 +78,6 @@
      ========================================================= */
   var audioMaster = null;
   var audioDry = null;
-  var audioWet = null;
   var audioDelayBus = null;
   var musicBus = null;
   var noiseBuffer = null;
@@ -112,21 +111,6 @@
     return buf;
   }
 
-  function buildConcertReverb(ctx) {
-    var len = Math.floor(ctx.sampleRate * 2.4);
-    var ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (var ch = 0; ch < 2; ch++) {
-      var data = ir.getChannelData(ch);
-      for (var i = 0; i < len; i++) {
-        var env = Math.pow(1 - i / len, 2.8);
-        data[i] = (Math.random() * 2 - 1) * env;
-      }
-    }
-    var conv = ctx.createConvolver();
-    conv.buffer = ir;
-    return conv;
-  }
-
   function updateSoundUI() {
     var btn = document.getElementById('btn-sound-toggle');
     var label = document.getElementById('sound-label');
@@ -149,8 +133,12 @@
     if (!AC) return null;
     if (!audioCtx) {
       audioCtx = new AC();
-      warmCurve = makeWarmCurve(1.45);
+      warmCurve = makeWarmCurve(1.28);
       noiseBuffer = buildNoiseBuffer(audioCtx);
+
+      // One shared warm tube shaper + lowpass + compressor on the master bus (zero per-note DSP overhead)
+      var masterShaper = audioCtx.createWaveShaper();
+      masterShaper.curve = warmCurve;
 
       var toneCut = audioCtx.createBiquadFilter();
       toneCut.type = 'lowpass';
@@ -165,33 +153,27 @@
 
       audioMaster = audioCtx.createGain();
       audioMaster.gain.setValueAtTime(soundEnabled ? 0.96 : 0.0, audioCtx.currentTime);
-      audioMaster.connect(toneCut);
+      audioMaster.connect(masterShaper);
+      masterShaper.connect(toneCut);
       toneCut.connect(comp);
       comp.connect(audioCtx.destination);
 
       audioDry = audioCtx.createGain();
-      audioDry.gain.setValueAtTime(0.9, audioCtx.currentTime);
+      audioDry.gain.setValueAtTime(0.92, audioCtx.currentTime);
       audioDry.connect(audioMaster);
 
-      audioWet = audioCtx.createGain();
-      audioWet.gain.setValueAtTime(0.36, audioCtx.currentTime);
-      var conv = buildConcertReverb(audioCtx);
-      conv.connect(audioWet);
-      audioWet.connect(audioMaster);
-      audioWet.reverbNode = conv;
-
-      // Stereo ping-pong style delay bus for lush fashion-show depth
+      // Ultra-lightweight stereo spatial delay bus (replaces heavy 2.4s ConvolverNode FFT)
       var dlyL = audioCtx.createDelay(1.0);
       var dlyR = audioCtx.createDelay(1.0);
-      dlyL.delayTime.setValueAtTime(0.24, audioCtx.currentTime);
-      dlyR.delayTime.setValueAtTime(0.36, audioCtx.currentTime);
+      dlyL.delayTime.setValueAtTime(0.22, audioCtx.currentTime);
+      dlyR.delayTime.setValueAtTime(0.34, audioCtx.currentTime);
       var dlyFlt = audioCtx.createBiquadFilter();
       dlyFlt.type = 'lowpass';
-      dlyFlt.frequency.setValueAtTime(1850, audioCtx.currentTime);
+      dlyFlt.frequency.setValueAtTime(1800, audioCtx.currentTime);
       var dlyFb = audioCtx.createGain();
       dlyFb.gain.setValueAtTime(0.28, audioCtx.currentTime);
       var dlyOut = audioCtx.createGain();
-      dlyOut.gain.setValueAtTime(0.24, audioCtx.currentTime);
+      dlyOut.gain.setValueAtTime(0.28, audioCtx.currentTime);
 
       dlyL.connect(dlyFlt);
       dlyFlt.connect(dlyR);
@@ -200,11 +182,10 @@
       dlyL.connect(dlyOut);
       dlyR.connect(dlyOut);
       dlyOut.connect(audioMaster);
-      dlyOut.connect(conv);
       audioDelayBus = dlyL;
 
       musicBus = audioCtx.createGain();
-      musicBus.gain.setValueAtTime(musicMode === 'ducked' ? 0.06 : musicMode === 'celebration' ? 0.78 : 0.62, audioCtx.currentTime);
+      musicBus.gain.setValueAtTime(musicMode === 'ducked' ? 0.06 : musicMode === 'celebration' ? 0.8 : 0.62, audioCtx.currentTime);
       musicBus.connect(audioMaster);
     }
 
@@ -247,15 +228,10 @@
       target = panner;
     }
     target.connect(useMusicBus && musicBus ? musicBus : audioDry);
-    if (audioWet && audioWet.reverbNode && wetMix > 0) {
-      var send = ctx.createGain();
-      send.gain.setValueAtTime(wetMix * (useMusicBus && musicMode === 'ducked' ? 0.15 : 1), ctx.currentTime);
-      target.connect(send);
-      send.connect(audioWet.reverbNode);
-    }
-    if (audioDelayBus && delayMix > 0) {
+    var echoAmount = Math.max(delayMix || 0, (wetMix || 0) * 0.28);
+    if (audioDelayBus && echoAmount > 0.02) {
       var dSend = ctx.createGain();
-      dSend.gain.setValueAtTime(delayMix, ctx.currentTime);
+      dSend.gain.setValueAtTime(echoAmount * (useMusicBus && musicMode === 'ducked' ? 0.15 : 1), ctx.currentTime);
       target.connect(dSend);
       dSend.connect(audioDelayBus);
     }
@@ -264,29 +240,29 @@
   function playNoiseHit(startTime, duration, filterType, startFreq, endFreq, gainLevel, wetMix, panVal, useMusicBus) {
     var ctx = ensureAudio();
     if (!ctx || !noiseBuffer) return;
+    var safeDur = Math.min(duration, 2.8);
     var src = ctx.createBufferSource();
     src.buffer = noiseBuffer;
-    src.loop = true;
 
     var filter = ctx.createBiquadFilter();
     filter.type = filterType || 'bandpass';
     filter.frequency.setValueAtTime(Math.max(30, startFreq), startTime);
     if (endFreq && endFreq !== startFreq) {
-      filter.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), startTime + duration);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), startTime + safeDur);
     }
     filter.Q.setValueAtTime(1.2, startTime);
 
     var g = ctx.createGain();
     g.gain.setValueAtTime(0.001, startTime);
-    g.gain.linearRampToValueAtTime(gainLevel, startTime + Math.min(0.02, duration * 0.25));
-    g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    g.gain.linearRampToValueAtTime(gainLevel, startTime + Math.min(0.02, safeDur * 0.25));
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + safeDur);
 
     src.connect(filter);
     filter.connect(g);
     routeSound(g, ctx, wetMix || 0.4, panVal, 0, useMusicBus);
 
     src.start(startTime);
-    src.stop(startTime + duration + 0.05);
+    src.stop(startTime + safeDur + 0.04);
   }
 
   /* ----- Dual Adaptive Music Tracks: Dark Runway (92 BPM) -> Afterparty Anthem (118 BPM) ----- */
@@ -311,7 +287,9 @@
   }
 
   function playMusicPad(ctx, time, notes, barDur) {
-    notes.forEach(function (freq, idx) {
+    // Use 3 warm voices per bar to minimize audio node churn
+    for (var idx = 0; idx < Math.min(3, notes.length); idx++) {
+      var freq = notes[idx];
       var o = ctx.createOscillator();
       var g = ctx.createGain();
       var flt = ctx.createBiquadFilter();
@@ -324,41 +302,38 @@
       flt.frequency.linearRampToValueAtTime(340, time + barDur);
 
       g.gain.setValueAtTime(0.001, time);
-      g.gain.linearRampToValueAtTime(0.036, time + 0.55);
-      g.gain.setValueAtTime(0.036, time + barDur - 0.55);
+      g.gain.linearRampToValueAtTime(0.048, time + 0.5);
+      g.gain.setValueAtTime(0.048, time + barDur - 0.5);
       g.gain.exponentialRampToValueAtTime(0.001, time + barDur);
 
       o.connect(flt);
       flt.connect(g);
-      routeSound(g, ctx, 0.75, (idx - 2) * 0.25, 0.15, true);
+      routeSound(g, ctx, 0.4, (idx - 1) * 0.3, 0.14, true);
       o.start(time);
-      o.stop(time + barDur + 0.08);
-    });
+      o.stop(time + barDur + 0.05);
+    }
   }
 
   function playMusicSub808(ctx, time, freq, dur) {
     var o = ctx.createOscillator();
-    var sh = ctx.createWaveShaper();
     var flt = ctx.createBiquadFilter();
     var g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(freq * 1.15, time);
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(freq * 1.12, time);
     o.frequency.exponentialRampToValueAtTime(freq, time + 0.045);
 
-    sh.curve = warmCurve;
     flt.type = 'lowpass';
-    flt.frequency.setValueAtTime(195, time);
+    flt.frequency.setValueAtTime(210, time);
 
     g.gain.setValueAtTime(0.001, time);
-    g.gain.linearRampToValueAtTime(0.24, time + 0.025);
+    g.gain.linearRampToValueAtTime(0.28, time + 0.025);
     g.gain.exponentialRampToValueAtTime(0.001, time + dur);
 
-    o.connect(sh);
-    sh.connect(flt);
+    o.connect(flt);
     flt.connect(g);
-    routeSound(g, ctx, 0.05, 0, 0, true);
+    routeSound(g, ctx, 0, 0, 0, true);
     o.start(time);
-    o.stop(time + dur + 0.05);
+    o.stop(time + dur + 0.04);
   }
 
   function playMusicKick(ctx, time, punch) {
@@ -511,7 +486,7 @@
     if (musicTimerId || !audioCtx) return;
     nextNoteTime = audioCtx.currentTime + 0.05;
     musicTimerId = setInterval(function () {
-      if (!audioCtx || audioCtx.state !== 'running') return;
+      if (document.hidden || !audioCtx || audioCtx.state !== 'running') return;
       var stepLen = 60 / getActiveBpm() / 4;
       if (nextNoteTime < audioCtx.currentTime - 0.12) {
         nextNoteTime = audioCtx.currentTime + 0.02;
@@ -521,7 +496,7 @@
         nextNoteTime += stepLen;
         currentStep = (currentStep + 1) % 64;
       }
-    }, 40);
+    }, 65);
   }
 
   /* ----- Cinematic Hollywood & Stadium Launch FX ----- */
@@ -561,16 +536,13 @@
 
     // 1. Saturated 808 Taiko Sub-Slam (tight pulse for 10..4, heavy stadium slam for 3..1)
     var osc = ctx.createOscillator();
-    var sh = ctx.createWaveShaper();
     var gain = ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(isFinalThree ? 140 : 112, now);
     osc.frequency.exponentialRampToValueAtTime(isFinalThree ? 28 : 38, now + (isFinalThree ? 0.52 : 0.28));
-    sh.curve = warmCurve;
     gain.gain.setValueAtTime(isFinalThree ? 0.95 : 0.62, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + (isFinalThree ? 0.65 : 0.34));
-    osc.connect(sh);
-    sh.connect(gain);
+    osc.connect(gain);
     routeSound(gain, ctx, isFinalThree ? 0.35 : 0.2, 0, 0, false);
     osc.start(now);
     osc.stop(now + 0.7);
@@ -584,12 +556,10 @@
     var harmonics = isFinalThree ? [braamBase, braamBase * 1.5, braamBase * 2] : [braamBase, braamBase * 2];
     harmonics.forEach(function (f, i) {
       var o = ctx.createOscillator();
-      var bSh = ctx.createWaveShaper();
       var flt = ctx.createBiquadFilter();
       var g = ctx.createGain();
       o.type = 'sawtooth';
       o.frequency.setValueAtTime(f * (i === 1 ? 1.004 : 0.996), now);
-      bSh.curve = warmCurve;
       flt.type = 'lowpass';
       flt.frequency.setValueAtTime(isFinalThree ? 640 : 380, now);
       flt.frequency.exponentialRampToValueAtTime(160, now + (isFinalThree ? 0.75 : 0.42));
@@ -598,8 +568,7 @@
       g.gain.linearRampToValueAtTime(isFinalThree ? 0.18 : 0.1, now + 0.025);
       g.gain.exponentialRampToValueAtTime(0.001, now + (isFinalThree ? 0.78 : 0.45));
 
-      o.connect(bSh);
-      bSh.connect(flt);
+      o.connect(flt);
       flt.connect(g);
       routeSound(g, ctx, 0.68, i === 0 ? -0.35 : i === 2 ? 0.35 : 0, 0, false);
       o.start(now);
@@ -648,16 +617,13 @@
     var now = ctx.currentTime;
 
     var thump = ctx.createOscillator();
-    var sh = ctx.createWaveShaper();
     var tg = ctx.createGain();
     thump.type = 'sine';
     thump.frequency.setValueAtTime(210, now);
     thump.frequency.exponentialRampToValueAtTime(42, now + 0.24);
-    sh.curve = warmCurve;
     tg.gain.setValueAtTime(0.65, now);
     tg.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-    thump.connect(sh);
-    sh.connect(tg);
+    thump.connect(tg);
     routeSound(tg, ctx, 0.4, panVal, 0, false);
     thump.start(now);
     thump.stop(now + 0.3);
@@ -667,7 +633,6 @@
   }
 
   function playRocketWhistle(panVal) {
-    // Crisp airy silk rocket trail hiss (natural, zero cheesy synth tone)
     var ctx = ensureAudio();
     if (!ctx) return;
     playNoiseHit(ctx.currentTime, 0.42, 'bandpass', 950, 2900, 0.16, 0.55, panVal, false);
@@ -678,28 +643,23 @@
     if (!ctx) return;
     var now = ctx.currentTime;
 
-    // Deep hollow aerial mortar THOOM
     var shell = ctx.createOscillator();
-    var sh = ctx.createWaveShaper();
     var sg = ctx.createGain();
     shell.type = 'sine';
     shell.frequency.setValueAtTime(92, now);
     shell.frequency.exponentialRampToValueAtTime(24, now + 0.52);
-    sh.curve = warmCurve;
     sg.gain.setValueAtTime(0.68, now);
     sg.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
-    shell.connect(sh);
-    sh.connect(sg);
-    routeSound(sg, ctx, 0.8, panVal, 0, false);
+    shell.connect(sg);
+    routeSound(sg, ctx, 0.7, panVal, 0, false);
     shell.start(now);
     shell.stop(now + 0.6);
 
-    // Wide low sky crack + authentic crackling star cluster snaps
-    playNoiseHit(now, 0.4, 'lowpass', 1800, 220, 0.52, 0.75, panVal, false);
-    for (var c = 0; c < 7; c++) {
-      var delay = 0.07 + c * 0.055 + Math.random() * 0.04;
+    playNoiseHit(now, 0.36, 'lowpass', 1800, 220, 0.5, 0.65, panVal, false);
+    for (var c = 0; c < 4; c++) {
+      var delay = 0.08 + c * 0.07 + Math.random() * 0.03;
       var spreadPan = Math.max(-1, Math.min(1, panVal + (Math.random() - 0.5) * 0.5));
-      playNoiseHit(now + delay, 0.06, 'bandpass', 2400 + Math.random() * 1800, 1400, 0.18, 0.55, spreadPan, false);
+      playNoiseHit(now + delay, 0.06, 'bandpass', 2400 + Math.random() * 1600, 1400, 0.18, 0.45, spreadPan, false);
     }
   }
 
@@ -710,62 +670,50 @@
 
     // 1. Massive cinema sub-drop impact
     var boom = ctx.createOscillator();
-    var bSh = ctx.createWaveShaper();
     var bGain = ctx.createGain();
     boom.type = 'sine';
     boom.frequency.setValueAtTime(170, now);
-    boom.frequency.exponentialRampToValueAtTime(25, now + 1.65);
-    bSh.curve = warmCurve;
+    boom.frequency.exponentialRampToValueAtTime(25, now + 1.55);
     bGain.gain.setValueAtTime(1.0, now);
-    bGain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
-    boom.connect(bSh);
-    bSh.connect(bGain);
-    routeSound(bGain, ctx, 0.45, 0, 0, false);
+    bGain.gain.exponentialRampToValueAtTime(0.001, now + 1.7);
+    boom.connect(bGain);
+    routeSound(bGain, ctx, 0.4, 0, 0, false);
     boom.start(now);
-    boom.stop(now + 1.85);
+    boom.stop(now + 1.75);
 
     // 2. Wide satin curtain crash + cheering stadium crowd swell
-    playNoiseHit(now, 2.2, 'highpass', 2400, 950, 0.48, 0.85, 0, false);
-    playNoiseHit(now + 0.1, 3.2, 'bandpass', 620, 1350, 0.24, 0.9, -0.35, false);
-    playNoiseHit(now + 0.15, 3.2, 'bandpass', 880, 1650, 0.24, 0.9, 0.35, false);
+    playNoiseHit(now, 2.0, 'highpass', 2400, 950, 0.48, 0.75, 0, false);
+    playNoiseHit(now + 0.12, 2.5, 'bandpass', 720, 1450, 0.28, 0.75, 0, false);
 
-    // 3. Warm lush cinema strings/brass swell (filtered gently for grandeur)
+    // 3. Warm lush cinema strings/brass swell (5 clean voices)
     var chordNotes = [
       { f: 110.0, p: 0 },
       { f: 164.81, p: -0.35 },
       { f: 220.0, p: 0.35 },
-      { f: 261.63, p: -0.55 },
-      { f: 329.63, p: 0.55 },
-      { f: 392.0, p: -0.4 },
-      { f: 493.88, p: 0.4 }
+      { f: 329.63, p: -0.55 },
+      { f: 493.88, p: 0.55 }
     ];
     chordNotes.forEach(function (item) {
-      [-6, 6].forEach(function (det) {
-        var o = ctx.createOscillator();
-        var sh = ctx.createWaveShaper();
-        var flt = ctx.createBiquadFilter();
-        var g = ctx.createGain();
-        o.type = 'sawtooth';
-        o.detune.setValueAtTime(det, now);
-        o.frequency.setValueAtTime(item.f, now);
+      var o = ctx.createOscillator();
+      var flt = ctx.createBiquadFilter();
+      var g = ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(item.f, now);
 
-        sh.curve = warmCurve;
-        flt.type = 'lowpass';
-        flt.frequency.setValueAtTime(340, now);
-        flt.frequency.exponentialRampToValueAtTime(2800, now + 0.65);
-        flt.frequency.exponentialRampToValueAtTime(980, now + 3.7);
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(360, now);
+      flt.frequency.exponentialRampToValueAtTime(2800, now + 0.65);
+      flt.frequency.exponentialRampToValueAtTime(980, now + 3.4);
 
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.068, now + 0.12);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 3.9);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.11, now + 0.12);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 3.6);
 
-        o.connect(sh);
-        sh.connect(flt);
-        flt.connect(g);
-        routeSound(g, ctx, 0.88, item.p, 0.15, false);
-        o.start(now);
-        o.stop(now + 4.0);
-      });
+      o.connect(flt);
+      flt.connect(g);
+      routeSound(g, ctx, 0.75, item.p, 0.2, false);
+      o.start(now);
+      o.stop(now + 3.7);
     });
 
     // 4. Sparkling Rhodes bell triumph motif echoing in stereo delay
@@ -776,11 +724,16 @@
   }
 
   /* =========================================================
-     2. Canvas Ambient Embers, Shockwaves, Fireworks & Cannons
+     2. Lightweight Canvas2D Embers, Shockwaves, Fireworks & Cannons
      ========================================================= */
   var canvas = document.getElementById('particles-canvas');
   var c2d = canvas ? canvas.getContext('2d') : null;
   var particles = [];
+  var lastCanvasFrame = 0;
+
+  function isMobileViewport() {
+    return window.innerWidth < 768;
+  }
 
   function resizeCanvas() {
     if (!canvas) return;
@@ -795,10 +748,10 @@
       kind: 'ember',
       x: Math.random() * canvas.width,
       y: canvas.height + 10,
-      vx: (Math.random() - 0.5) * (launched ? 0.9 : 0.5),
-      vy: -(0.4 + Math.random() * (launched ? 1.8 : 1.1)),
-      size: 1.2 + Math.random() * (launched ? 3 : 2.2),
-      alpha: 0.25 + Math.random() * 0.5,
+      vx: (Math.random() - 0.5) * (launched ? 0.8 : 0.45),
+      vy: -(0.45 + Math.random() * (launched ? 1.4 : 0.9)),
+      size: 1.4 + Math.random() * (launched ? 2.6 : 2.0),
+      alpha: 0.25 + Math.random() * 0.45,
       color: Math.random() > 0.35 ? '#d9383a' : '#ffffff'
     };
   }
@@ -821,21 +774,23 @@
   function fireConfettiCannon(originX, originY, baseAngle, spread, count) {
     if (!canvas) return;
     var colors = ['#d9383a', '#ffffff', '#ef4444', '#facc15', '#22c55e', '#e4e4e7'];
+    var maxCap = isMobileViewport() ? 140 : 280;
     for (var i = 0; i < count; i++) {
+      if (particles.length >= maxCap) break;
       var angle = baseAngle + (Math.random() - 0.5) * spread;
-      var speed = 9 + Math.random() * 17;
+      var speed = 9 + Math.random() * 16;
       particles.push({
         kind: 'confetti',
         x: originX,
         y: originY,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        w: 6 + Math.random() * 8,
-        h: 4 + Math.random() * 6,
+        w: 6 + Math.random() * 7,
+        h: 4 + Math.random() * 5,
         rot: Math.random() * 360,
-        vrot: (Math.random() - 0.5) * 16,
+        vrot: (Math.random() - 0.5) * 14,
         alpha: 1,
-        gravity: 0.23,
+        gravity: 0.24,
         drag: 0.985,
         color: colors[i % colors.length]
       });
@@ -846,11 +801,10 @@
     if (!canvas) return;
     var w = canvas.width;
     var h = canvas.height;
-    // Center aerial fountain
-    fireConfettiCannon(w * 0.5, h * 0.45, -Math.PI / 2, Math.PI * 1.9, 180);
-    // Left and right bottom stage cannons shooting across stage + stereo CO2 blast SFX
-    fireConfettiCannon(w * 0.06, h * 0.94, -Math.PI / 3.1, 0.72, 110);
-    fireConfettiCannon(w * 0.94, h * 0.94, -Math.PI * (2.1 / 3.1), 0.72, 110);
+    var mobile = isMobileViewport();
+    fireConfettiCannon(w * 0.5, h * 0.45, -Math.PI / 2, Math.PI * 1.9, mobile ? 55 : 110);
+    fireConfettiCannon(w * 0.06, h * 0.94, -Math.PI / 3.1, 0.72, mobile ? 35 : 70);
+    fireConfettiCannon(w * 0.94, h * 0.94, -Math.PI * (2.1 / 3.1), 0.72, mobile ? 35 : 70);
     playCannonBlast(-0.75);
     scheduleCeremonyTimer(function () {
       playCannonBlast(0.75);
@@ -863,20 +817,21 @@
     playFireworkExplosion(panVal);
     var palettes = ['#d9383a', '#ffffff', '#facc15', '#fb7185'];
     var mainColor = palettes[Math.floor(Math.random() * palettes.length)];
-    spawnShockwaveRing(x, y, 160, mainColor, 2.5);
-    for (var i = 0; i < 64; i++) {
-      var angle = (Math.PI * 2 * i) / 64 + (Math.random() - 0.5) * 0.12;
-      var speed = 2.5 + Math.random() * 6.5;
+    spawnShockwaveRing(x, y, 150, mainColor, 2.5);
+    var sparkCount = isMobileViewport() ? 24 : 42;
+    for (var i = 0; i < sparkCount; i++) {
+      var angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.14;
+      var speed = 2.5 + Math.random() * 6.2;
       particles.push({
         kind: 'spark',
         x: x,
         y: y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        size: 1.8 + Math.random() * 2.2,
+        size: 1.8 + Math.random() * 2.0,
         alpha: 1,
-        decay: 0.015 + Math.random() * 0.01,
-        gravity: 0.075,
+        decay: 0.02 + Math.random() * 0.012,
+        gravity: 0.08,
         color: i % 3 === 0 ? '#ffffff' : mainColor
       });
     }
@@ -896,18 +851,26 @@
     });
   }
 
-  function tickParticles() {
+  function tickParticles(nowTs) {
     if (!c2d || !canvas) return;
+    requestAnimationFrame(tickParticles);
+    if (document.hidden) return;
+
+    var hasBurstFx = particles.some(function (item) { return item.kind !== 'ember'; });
+    // Throttle ambient ember redraws to ~20fps when idle to keep CPU/GPU near 0%
+    if (!hasBurstFx && nowTs - lastCanvasFrame < 48) return;
+    lastCanvasFrame = nowTs;
+
     c2d.clearRect(0, 0, canvas.width, canvas.height);
 
     var emberCount = 0;
-    var maxEmbers = document.body.classList.contains('is-launched') ? 56 : 38;
+    var maxEmbers = isMobileViewport() ? 8 : (document.body.classList.contains('is-launched') ? 22 : 14);
     for (var i = particles.length - 1; i >= 0; i--) {
       var p = particles[i];
       if (p.kind === 'ember') {
         emberCount++;
-        p.x += p.vx;
-        p.y += p.vy;
+        p.x += p.vx * (hasBurstFx ? 1 : 2.2);
+        p.y += p.vy * (hasBurstFx ? 1 : 2.2);
         c2d.globalAlpha = p.alpha;
         c2d.fillStyle = p.color;
         c2d.beginPath();
@@ -917,31 +880,31 @@
       } else if (p.kind === 'ring') {
         p.radius += p.speed;
         p.speed *= 0.965;
-        p.alpha -= 0.022;
+        p.alpha -= 0.025;
         if (p.alpha <= 0 || p.radius > p.maxRadius) {
           particles.splice(i, 1);
           continue;
         }
-        c2d.save();
         c2d.globalAlpha = Math.max(0, p.alpha);
         c2d.strokeStyle = p.color;
         c2d.lineWidth = p.lineWidth;
         c2d.beginPath();
         c2d.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         c2d.stroke();
-        c2d.restore();
       } else if (p.kind === 'rocket') {
         p.x += p.vx;
         p.y += p.vy;
         p.vy *= 0.985;
-        c2d.save();
+        c2d.globalAlpha = 0.35;
+        c2d.fillStyle = p.color;
+        c2d.beginPath();
+        c2d.arc(p.x, p.y, 7, 0, Math.PI * 2);
+        c2d.fill();
+        c2d.globalAlpha = 1;
         c2d.fillStyle = '#ffffff';
-        c2d.shadowColor = p.color;
-        c2d.shadowBlur = 12;
         c2d.beginPath();
         c2d.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
         c2d.fill();
-        c2d.restore();
         if (p.y <= p.targetY || p.vy > -3.5) {
           explodeFirework(p.x, p.y);
           particles.splice(i, 1);
@@ -956,22 +919,22 @@
           particles.splice(i, 1);
           continue;
         }
-        c2d.save();
-        c2d.globalAlpha = Math.max(0, p.alpha);
+        c2d.globalAlpha = Math.max(0, p.alpha * 0.32);
         c2d.fillStyle = p.color;
-        c2d.shadowColor = p.color;
-        c2d.shadowBlur = 8;
+        c2d.beginPath();
+        c2d.arc(p.x, p.y, p.size * 2.1, 0, Math.PI * 2);
+        c2d.fill();
+        c2d.globalAlpha = Math.max(0, p.alpha);
         c2d.beginPath();
         c2d.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         c2d.fill();
-        c2d.restore();
       } else {
         p.vx *= p.drag;
         p.vy = p.vy * p.drag + p.gravity;
         p.x += p.vx;
         p.y += p.vy;
         p.rot += p.vrot;
-        p.alpha -= 0.0048;
+        p.alpha -= 0.006;
         if (p.alpha <= 0 || p.y > canvas.height + 40) {
           particles.splice(i, 1);
           continue;
@@ -997,8 +960,6 @@
         break;
       }
     }
-
-    requestAnimationFrame(tickParticles);
   }
 
   /* =========================================================
@@ -1235,7 +1196,10 @@
   function init() {
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
-    tickParticles();
+    document.addEventListener('visibilitychange', function () {
+      document.body.classList.toggle('is-paused', document.hidden);
+    });
+    requestAnimationFrame(tickParticles);
 
     applyConfigToDOM();
     updateCountdown();

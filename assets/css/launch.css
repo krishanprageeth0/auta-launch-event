@@ -66,9 +66,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 50;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  background: rgba(7, 7, 9, 0.78);
+  background: rgba(8, 8, 11, 0.94);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -262,66 +260,61 @@ body.is-launched .hero-bg-img {
 
 .spotlight-beam {
   position: absolute;
-  top: -20%;
-  width: 52vw;
-  height: 145%;
-  background: conic-gradient(from 176deg at 50% 0%, transparent 0deg, rgba(217, 56, 58, 0.14) 12deg, rgba(255, 255, 255, 0.08) 18deg, transparent 32deg);
-  filter: blur(18px);
+  top: -15%;
+  width: 44vw;
+  height: 130%;
+  background: radial-gradient(ellipse 65% 90% at 50% 0%, rgba(217, 56, 58, 0.14) 0%, rgba(255, 255, 255, 0.04) 40%, transparent 72%);
   transform-origin: top center;
-  opacity: 0.55;
+  will-change: transform;
+  opacity: 0.65;
   transition: opacity 0.9s ease;
 }
 
 .beam-left {
-  left: -8%;
-  animation: beamSweepLeft 9s ease-in-out infinite alternate;
+  left: -6%;
+  animation: beamSweepLeft 10s ease-in-out infinite alternate;
 }
 
 .beam-right {
-  right: -8%;
-  animation: beamSweepRight 10.5s ease-in-out infinite alternate;
+  right: -6%;
+  animation: beamSweepRight 11.5s ease-in-out infinite alternate;
 }
 
 body.is-launched .spotlight-beam {
   opacity: 0.95;
-  background: conic-gradient(from 175deg at 50% 0%, transparent 0deg, rgba(217, 56, 58, 0.28) 10deg, rgba(255, 255, 255, 0.18) 18deg, transparent 34deg);
+  background: radial-gradient(ellipse 68% 92% at 50% 0%, rgba(217, 56, 58, 0.24) 0%, rgba(255, 255, 255, 0.09) 42%, transparent 74%);
 }
 
 .stage-aura {
   position: absolute;
   left: 50%;
   top: 44%;
-  width: 720px;
-  height: 720px;
+  width: 640px;
+  height: 640px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(217, 56, 58, 0.22) 0%, rgba(217, 56, 58, 0.04) 48%, transparent 72%);
-  animation: auraBreath 4.5s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(217, 56, 58, 0.2) 0%, rgba(217, 56, 58, 0.04) 48%, transparent 72%);
+  will-change: opacity;
+  animation: auraBreath 5s ease-in-out infinite;
 }
 
 body.is-launched .stage-aura {
-  background: radial-gradient(circle, rgba(217, 56, 58, 0.42) 0%, rgba(34, 197, 94, 0.12) 45%, transparent 72%);
-  animation: auraBreathLaunched 2.8s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(217, 56, 58, 0.34) 0%, rgba(34, 197, 94, 0.1) 45%, transparent 72%);
 }
 
 @keyframes beamSweepLeft {
-  0% { transform: rotate(-18deg); }
-  100% { transform: rotate(14deg); }
+  0% { transform: rotate(-16deg); }
+  100% { transform: rotate(12deg); }
 }
 
 @keyframes beamSweepRight {
-  0% { transform: rotate(18deg); }
-  100% { transform: rotate(-14deg); }
+  0% { transform: rotate(16deg); }
+  100% { transform: rotate(-12deg); }
 }
 
 @keyframes auraBreath {
-  0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.7; }
-  50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
-}
-
-@keyframes auraBreathLaunched {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.85; }
-  50% { transform: translate(-50%, -50%) scale(1.22); opacity: 1; }
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
 }
 
 /* Camera Flash & Stage Split Curtains */
@@ -471,23 +464,18 @@ body.is-launched .stage-headline .live-domain-word {
 
 body.is-launched .stage-headline .accent-word {
   display: inline-block;
-  animation: liveGlowPulse 2.2s ease-in-out infinite;
+  text-shadow: 0 0 36px rgba(217, 56, 58, 0.75);
 }
 
 @keyframes headlineSlam {
-  0% { opacity: 0; transform: scale(1.32) translateY(18px); letter-spacing: 0.14em; filter: blur(10px); }
-  55% { opacity: 1; transform: scale(0.97) translateY(0); filter: blur(0); }
-  100% { opacity: 1; transform: scale(1) translateY(0); letter-spacing: -0.03em; }
+  0% { opacity: 0; transform: scale(1.2) translateY(14px); }
+  60% { opacity: 1; transform: scale(0.98) translateY(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 @keyframes domainShine {
   0% { background-position: 180% 0; }
   60%, 100% { background-position: -60% 0; }
-}
-
-@keyframes liveGlowPulse {
-  0%, 100% { text-shadow: 0 0 28px rgba(217, 56, 58, 0.7), 0 0 60px rgba(217, 56, 58, 0.35); }
-  50% { text-shadow: 0 0 44px rgba(217, 56, 58, 1), 0 0 90px rgba(239, 68, 68, 0.65); }
 }
 
 .stage-subcopy {
@@ -528,12 +516,11 @@ body.is-launched .stage-headline .accent-word {
 }
 
 .cd-box {
-  background: rgba(18, 18, 21, 0.88);
+  background: rgba(18, 18, 22, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
   padding: 20px 12px 16px;
-  backdrop-filter: blur(12px);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
 }
 
 .cd-num {
@@ -581,9 +568,8 @@ body.is-launched .stage-headline .accent-word {
   font-weight: 900;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 16px 44px rgba(217, 56, 58, 0.5);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 14px 38px rgba(217, 56, 58, 0.48);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  animation: launchPulse 2.4s infinite;
 }
 
 .btn-launch-stage::after,
@@ -738,20 +724,17 @@ body.is-launched .live-reveal-panel {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(217, 56, 58, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(217, 56, 58, 0.08) 1px, transparent 1px);
+    linear-gradient(rgba(217, 56, 58, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(217, 56, 58, 0.06) 1px, transparent 1px);
   background-size: 56px 56px;
-  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.9) 18%, transparent 72%);
-  -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.9) 18%, transparent 72%);
-  animation: gridPulse 2s ease-in-out infinite;
+  opacity: 0.55;
   pointer-events: none;
 }
 
 .ceremony-beams {
   position: absolute;
-  inset: -40%;
-  background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(217, 56, 58, 0.14) 22deg, transparent 48deg, transparent 180deg, rgba(255, 255, 255, 0.07) 200deg, transparent 228deg);
-  animation: spinOrbit 7s linear infinite;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(217, 56, 58, 0.18) 0%, transparent 60%);
   pointer-events: none;
 }
 
@@ -892,14 +875,14 @@ body.is-launched .live-reveal-panel {
 }
 
 @keyframes countPop {
-  0% { opacity: 0; transform: scale(2.1); filter: blur(8px); }
-  35% { opacity: 1; transform: scale(0.96); filter: blur(0); }
-  100% { opacity: 0.94; transform: scale(1); }
+  0% { opacity: 0; transform: scale(1.85); }
+  35% { opacity: 1; transform: scale(0.96); }
+  100% { opacity: 0.95; transform: scale(1); }
 }
 
 @keyframes brandIgnition {
-  0% { opacity: 0; transform: scale(0.55); filter: blur(10px); }
-  60% { opacity: 1; transform: scale(1.12); filter: blur(0); }
+  0% { opacity: 0; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1.1); }
   100% { opacity: 1; transform: scale(1); }
 }
 
@@ -1064,20 +1047,42 @@ body.is-launched .live-reveal-panel {
   background: linear-gradient(180deg, #0b0b0e 0%, #070709 100%);
   padding: 68px 0;
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .runway-track-wrap {
+  position: relative;
   width: 100%;
   overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.runway-track-wrap::before,
+.runway-track-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 64px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.runway-track-wrap::before {
+  left: 0;
+  background: linear-gradient(to right, #08080b, transparent);
+}
+
+.runway-track-wrap::after {
+  right: 0;
+  background: linear-gradient(to left, #08080b, transparent);
 }
 
 .runway-track {
   display: flex;
   gap: 18px;
   width: max-content;
-  animation: runwayScroll 42s linear infinite;
+  will-change: transform;
+  animation: runwayScroll 32s linear infinite;
 }
 
 .runway-track:hover {
@@ -1209,12 +1214,15 @@ body.is-launched .live-reveal-panel {
   position: fixed;
   inset: 0;
   z-index: 150;
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.88);
   display: none;
   align-items: center;
   justify-content: center;
   padding: 20px;
+}
+
+body.is-paused * {
+  animation-play-state: paused !important;
 }
 
 .setup-modal.is-open {
