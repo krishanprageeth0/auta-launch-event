@@ -2,12 +2,12 @@
   'use strict';
 
   var STORE_URL = 'https://www.auta.lk';
-  var STORAGE_KEY = 'auta_launch_event_config_v1';
+  var STORAGE_KEY = 'auta_launch_event_config_v2';
 
   var defaults = {
-    targetIso: '2026-12-05T19:00',
+    targetIso: '2026-12-05T18:00',
     venue: 'Colombo, Sri Lanka',
-    launchedBy: 'AUTA Clothing Founders'
+    launchedBy: 'Dhanuka Nilupul Mudalige'
   };
 
   var config = loadConfig();
